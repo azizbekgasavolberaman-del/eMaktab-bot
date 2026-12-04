@@ -9,7 +9,7 @@
      like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=1d62ab26-c258-4fc7-9659-1a7ac817baae
      Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title id="site-title">eMaktab</title>
+<title id="site-title">aMaktab</title>
 
 <!-- Excel va Word kutubxonalari -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -251,6 +251,9 @@
     .y-col { background: #f3e8ff; border: 2px solid #8b5cf6 !important; }
     .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 100; padding: 20px; overflow-y: auto; }
     .modal-content { background: white; max-width: 1200px; margin: auto; padding: 20px; border-radius: 15px; }
+    #report-modal { z-index: 11000; }
+    #report-modal .modal-content { width: min(1200px, 100%); max-height: calc(100vh - 40px); overflow: auto; }
+    #report-area table { min-width: 680px; }
     .plans-container { display: grid; grid-template-columns: 1fr; gap: 15px; margin-top: 15px; }
     .lesson-card { background: #f9fafb; border-radius: 12px; padding: 15px; border-left: 5px solid #ddd; position: relative; }
     .lesson-card.is-today { border-left-color: var(--p); background: var(--today); outline: 2px solid var(--p); }
@@ -5059,8 +5062,9 @@ Davom etasizmi? Bu amalni ortga qaytarib bo‘lmaydi.`)) return;
         showSaved();
     };
     window.openReport = function() {
-        const cls = document.getElementById('c-select').value;
-        const sub = document.getElementById('s-select').value;
+        const cls = document.getElementById('c-select')?.value || '';
+        const sub = document.getElementById('s-select')?.value || '';
+        if (!cls || !sub) { alert('Hisobotni ochish uchun sinf va fanni tanlang.'); return; }
         const entries = getSortedStudentEntries(cls);
         const classSubs = getClassSubjects(cls);
         const subObj = classSubs.find(s => s.name === sub);
@@ -5084,7 +5088,9 @@ Davom etasizmi? Bu amalni ortga qaytarib bo‘lmaydi.`)) return;
             const yKey = `marks_Annual_${cls}_${sub}`;
             const yVal = getMarksByKey(yKey)[studentKey] || '';
             const at = dtT[`${cls}_${sub}_annual`] || '';
-            const hasA = teacherGroupScopeAllows(cls, sub, q, dIdx, gi, ltShort) && (at ? checkAccess(at) : isAllowedForStudent(cls, sub, subObj, name));
+            // Yillik baho uchun sana/dars ustuniga tegishli bo‘lmagan o‘zgaruvchilar
+            // ishlatilmaydi: ular eski kodda ReferenceError keltirib, Hisobotni yopib qo‘ygan.
+            const hasA = at ? checkAccess(at) : isAllowedForStudent(cls, sub, subObj, name);
             h += `<td class="avg-cell">${avg}</td><td class="y-col"><input type="text" class="gi" style="${hasA?getGradeStyle(yVal):''}" value="${hEsc(yVal)}" ${!hasA?'disabled':''} onchange="saveY('${jEsc(yKey)}', this.dataset.k, this.value)" data-k="${hEsc(studentKey)}"></td></tr>`;
         });
         document.getElementById('report-area').innerHTML = h + `</tbody></table>`;
